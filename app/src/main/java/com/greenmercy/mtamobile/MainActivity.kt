@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,211 +16,311 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Night = Color(0xFF090F0C)
-private val Panel = Color(0xFF142019)
-private val Accent = Color(0xFF42D392)
-private val Muted = Color(0xFFA8B8AE)
+private val Background = Color(0xFF080D0A)
+private val Panel = Color(0xFF121B15)
+private val Green = Color(0xFF39D353)
+private val White = Color(0xFFF2F5F2)
+private val Muted = Color(0xFF9BA89E)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = Accent,
-                    background = Night,
-                    surface = Panel
-                )
+            GreenSAApp()
+        }
+    }
+}
+
+@Composable
+fun GreenSAApp() {
+    var currentPage by remember { mutableStateOf("home") }
+    var serverIp by remember { mutableStateOf("") }
+    var serverPort by remember { mutableStateOf("22003") }
+    var nickname by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("") }
+
+    var gyroMode by remember { mutableStateOf("Nişan") }
+    var graphics by remember { mutableStateOf("Performans") }
+
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Green,
+            background = Background,
+            surface = Panel
+        )
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = Background
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                GreenSAHome()
+                Spacer(modifier = Modifier.height(28.dp))
+
+                Text(
+                    text = "GreenSA",
+                    fontSize = 38.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Green
+                )
+
+                Text(
+                    text = "MOBILE SAN ANDREAS EXPERIENCE",
+                    fontSize = 10.sp,
+                    color = Muted,
+                    letterSpacing = 2.sp
+                )
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                if (currentPage == "home") {
+                    Text(
+                        text = "Sunucuya Bağlan",
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = White
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    InputField(
+                        value = serverIp,
+                        onValueChange = { serverIp = it },
+                        label = "Sunucu IP Adresi"
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    InputField(
+                        value = serverPort,
+                        onValueChange = { serverPort = it },
+                        label = "Port",
+                        keyboardType = KeyboardType.Number
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    InputField(
+                        value = nickname,
+                        onValueChange = { nickname = it },
+                        label = "Oyuncu Adı"
+                    )
+
+                    Spacer(modifier = Modifier.height(22.dp))
+
+                    Button(
+                        onClick = {
+                            status = if (
+                                serverIp.isNotBlank() &&
+                                serverPort.isNotBlank() &&
+                                nickname.isNotBlank()
+                            ) {
+                                "Bağlantı sistemi henüz hazırlanıyor."
+                            } else {
+                                "Lütfen tüm alanları doldur."
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Green
+                        )
+                    ) {
+                        Text(
+                            "BAĞLAN",
+                            color = Color.Black,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                    }
+
+                    if (status.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text(status, color = Green)
+                    }
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    OutlinedButton(
+                        onClick = { currentPage = "settings" },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text("AYARLAR", color = White)
+                    }
+                } else {
+                    Text(
+                        text = "Oyun Ayarları",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = White
+                    )
+
+                    Spacer(modifier = Modifier.height(22.dp))
+
+                    SettingsCard(title = "Jiroskop Modu") {
+                        OptionButton(
+                            options = listOf(
+                                "Kapalı",
+                                "Nişan",
+                                "Tam kontrol"
+                            ),
+                            selected = gyroMode,
+                            onSelect = { gyroMode = it }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    SettingsCard(title = "Grafik Kalitesi") {
+                        OptionButton(
+                            options = listOf(
+                                "Performans",
+                                "Dengeli",
+                                "Yüksek"
+                            ),
+                            selected = graphics,
+                            onSelect = { graphics = it }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    SettingsCard(title = "Performans") {
+                        Text(
+                            text = "GreenSA için performans optimizasyonları geliştirilecek.",
+                            color = Muted,
+                            fontSize = 13.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Button(
+                        onClick = { currentPage = "home" },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Green
+                        ),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text(
+                            "GERİ DÖN",
+                            color = Color.Black,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(38.dp))
+
+                Text(
+                    text = "Developed by greenmercy",
+                    color = Muted,
+                    fontSize = 12.sp
+                )
             }
         }
     }
 }
 
 @Composable
-private fun GreenSAHome() {
-    var address by remember { mutableStateOf("") }
-    var port by remember { mutableStateOf("22003") }
-    var nickname by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Sunucu bilgilerini gir.") }
-    var settings by remember { mutableStateOf(false) }
-    var gyro by remember { mutableStateOf("Nişan") }
-    var graphics by remember { mutableStateOf("Dengeli") }
+fun InputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboardType
+        ),
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Green,
+            focusedLabelColor = Green,
+            unfocusedBorderColor = Color.DarkGray,
+            focusedTextColor = White,
+            unfocusedTextColor = White
+        )
+    )
+}
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Night
+@Composable
+fun SettingsCard(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Panel, RoundedCornerShape(16.dp))
+            .padding(16.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(22.dp),
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                "GREENSA",
-                color = Accent,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 4.sp
-            )
+        Text(
+            text = title,
+            color = Green,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
+        )
 
-            Spacer(Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-            Text(
-                if (settings) "OYUN AYARLARI"
-                else "San Andreas\nMultiplayer",
-                color = Color.White,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
+        content()
+    }
+}
 
-            Spacer(Modifier.height(24.dp))
-
-            if (!settings) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Panel, RoundedCornerShape(20.dp))
-                        .padding(18.dp)
-                ) {
-                    Text("SUNUCUYA BAĞLAN", color = Accent)
-
-                    Spacer(Modifier.height(14.dp))
-
-                    OutlinedTextField(
-                        value = address,
-                        onValueChange = { address = it },
-                        label = { Text("Sunucu IP / adres") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-
-                    Spacer(Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = port,
-                        onValueChange = {
-                            port = it.filter(Char::isDigit).take(5)
-                        },
-                        label = { Text("Port") },
-                        modifier = Modifier.fillMaxWidth(),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number
-                        ),
-                        singleLine = true
-                    )
-
-                    Spacer(Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = nickname,
-                        onValueChange = { nickname = it.take(24) },
-                        label = { Text("Oyuncu adı") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-
-                    Spacer(Modifier.height(18.dp))
-
-                    Button(
-                        onClick = {
-                            status = when {
-                                address.isBlank() -> "Sunucu adresini gir."
-                                nickname.isBlank() -> "Oyuncu adını gir."
-                                port.toIntOrNull() !in 1..65535 ->
-                                    "Geçerli bir port gir."
-                                else ->
-                                    "Arayüz hazır. Gerçek bağlantı için oyun motoru entegrasyonu gerekiyor."
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(54.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Accent
-                        )
-                    ) {
-                        Text(
-                            "BAĞLAN",
-                            color = Night,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-
-                    Text(status, color = Muted, fontSize = 12.sp)
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Panel, RoundedCornerShape(20.dp))
-                        .padding(18.dp)
-                ) {
-                    Text("JİROSKOP", color = Accent)
-
-                    listOf("Kapalı", "Nişan", "Tam kontrol").forEach {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = gyro == it,
-                                onClick = { gyro = it }
-                            )
-                            Text(it, color = Color.White)
-                        }
-                    }
-
-                    Spacer(Modifier.height(16.dp))
-
-                    Text("GRAFİK KALİTESİ", color = Accent)
-
-                    listOf("Performans", "Dengeli", "Yüksek").forEach {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = graphics == it,
-                                onClick = { graphics = it }
-                            )
-                            Text(it, color = Color.White)
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(18.dp))
+@Composable
+fun OptionButton(
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { option ->
+            val isSelected = selected == option
 
             OutlinedButton(
-                onClick = { settings = !settings },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
+                onClick = { onSelect(option) },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (isSelected) {
+                        Green.copy(alpha = 0.15f)
+                    } else {
+                        Color.Transparent
+                    }
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    if (isSelected) Green else Color.DarkGray
+                ),
+                shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
-                    if (settings) "ANA EKRAN"
-                    else "AYARLAR",
-                    color = Accent
+                    text = option,
+                    color = if (isSelected) Green else White
                 )
             }
-
-            Spacer(Modifier.height(24.dp))
-
-            Text(
-                "Geliştirici: greenmercy",
-                color = Muted,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                fontSize = 12.sp
-            )
         }
     }
 }
